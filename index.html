@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Game Drag Bike 201M</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#070b1a;
+        --bg2:#0b1128;
+        --panel:#101736;
+        --panel2:#0d1430;
+        --line:rgba(120,140,255,.16);
+        --txt:#eef1ff;
+        --muted:#9aa5cf;
+        --red:#ef4444;
+        --red2:#f87171;
+        --amber:#fbbf24;
+        --green:#22c55e;
+        --cyan:#38bdf8;
+        --radius:16px;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:
+          radial-gradient(900px 480px at 85% -10%, rgba(239,68,68,.16), transparent 60%),
+          radial-gradient(700px 420px at -10% 0%, rgba(56,189,248,.10), transparent 55%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 55%);
+        color:var(--txt);
+        font-family:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        min-height:100vh;
+        overflow-x:hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button{ min-height:2.75rem; font-family:inherit; }
+      .wrap{ max-width:860px; margin:0 auto; padding:14px 14px 30px; }
+
+      /* ===== Top bar ===== */
+      .topbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+      .back-btn{
+        display:inline-flex; align-items:center; gap:7px;
+        min-height:2.75rem; padding:8px 14px;
+        color:var(--txt); text-decoration:none; font-weight:600; font-size:.9rem;
+        background:rgba(16,23,54,.85); border:1px solid var(--line); border-radius:999px;
+        transition:border-color .15s, transform .15s;
+      }
+      .back-btn:hover{ border-color:rgba(239,68,68,.55); transform:translateY(-1px); }
+      .back-btn svg{ width:16px; height:16px; flex:none; }
+      .top-actions{ display:flex; gap:8px; }
+      .icon-btn{
+        width:2.75rem; height:2.75rem; padding:0;
+        display:inline-flex; align-items:center; justify-content:center;
+        background:rgba(16,23,54,.85); border:1px solid var(--line); border-radius:12px;
+        color:var(--txt); cursor:pointer; transition:border-color .15s, background .15s;
+      }
+      .icon-btn:hover{ border-color:rgba(239,68,68,.55); }
+      .icon-btn svg{ width:20px; height:20px; }
+      .icon-btn.off{ color:var(--muted); }
+
+      /* ===== Title ===== */
+      .title-block{ text-align:center; margin:2px 0 14px; }
+      .badge{
+        display:inline-block; padding:5px 14px; border-radius:999px;
+        border:1px solid rgba(239,68,68,.45); color:var(--red2);
+        font-family:"Orbitron",sans-serif; font-size:.66rem; font-weight:700; letter-spacing:.32em;
+        background:rgba(239,68,68,.08); margin-bottom:8px;
+      }
+      h1{
+        margin:0; font-family:"Orbitron",sans-serif; font-weight:900;
+        font-size:clamp(1.7rem, 6.5vw, 3rem); line-height:1.05; letter-spacing:.02em;
+        background:linear-gradient(92deg,#f8fafc 5%, #fca5a5 38%, var(--red) 62%, #f59e0b 100%);
+        -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+        filter:drop-shadow(0 4px 22px rgba(239,68,68,.35));
+      }
+      .subtitle{ margin:7px auto 0; color:var(--muted); font-size:.92rem; max-width:520px; }
+
+      /* ===== Stage ===== */
+      .stage{
+        position:relative; border-radius:20px; overflow:hidden;
+        border:1px solid var(--line);
+        background:#05070f;
+        box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4), 0 0 44px rgba(239,68,68,.10);
+      }
+      canvas{ display:block; width:100%; height:auto; touch-action:none; }
+
+      /* HUD */
+      .hud{ position:absolute; inset:0; pointer-events:none; }
+      .hud-top{
+        position:absolute; top:0; left:0; right:0; padding:10px 12px;
+        display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+      }
+      .hud-chip{
+        background:rgba(5,8,20,.68); border:1px solid var(--line); border-radius:12px;
+        padding:6px 11px; backdrop-filter:blur(4px); min-width:86px;
+      }
+      .hud-chip .lbl{ font-size:.6rem; letter-spacing:.18em; color:var(--muted); font-weight:700; }
+      .hud-chip .val{ font-family:"Orbitron",sans-serif; font-weight:700; font-size:1.05rem; line-height:1.15; }
+      .hud-chip.right{ text-align:right; }
+      .hud-chip .val small{ font-size:.62rem; color:var(--muted); font-family:"Inter",sans-serif; font-weight:600; }
+
+      /* Progress (own panel below the stage so it never covers the bikes) */
+      .progress{
+        margin-top:12px;
+        background:linear-gradient(180deg, var(--panel), var(--panel2));
+        border:1px solid var(--line); border-radius:var(--radius);
+        padding:10px 14px 11px;
+        box-shadow:0 14px 34px rgba(0,0,0,.35);
+      }
+      .prow{ display:flex; align-items:center; gap:8px; margin:3px 0; }
+      .prow .tag{ font-size:.62rem; font-weight:800; letter-spacing:.08em; width:46px; flex:none; }
+      .prow .tag.you{ color:var(--red2); }
+      .prow .tag.ai{ color:var(--cyan); }
+      .track{ position:relative; flex:1; height:8px; border-radius:99px; background:rgba(255,255,255,.10); overflow:hidden; }
+      .fill{ position:absolute; inset:0 auto 0 0; width:0%; border-radius:99px; transition:width .08s linear; }
+      .fill.you{ background:linear-gradient(90deg,#b91c1c,var(--red),#fb923c); }
+      .fill.ai{ background:linear-gradient(90deg,#0369a1,var(--cyan)); }
+      .prow .mtr{ font-size:.68rem; color:var(--muted); width:52px; text-align:right; flex:none; font-variant-numeric:tabular-nums; }
+
+      /* Start lights */
+      .lights{
+        position:absolute; top:52px; left:50%; transform:translateX(-50%);
+        display:none; gap:10px; padding:10px 14px;
+        background:rgba(5,8,20,.78); border:1px solid var(--line); border-radius:14px;
+      }
+      .lights.show{ display:flex; }
+      .lamp{ width:26px; height:26px; border-radius:50%; background:#1e2438; border:2px solid rgba(255,255,255,.14); transition:background .1s, box-shadow .1s; }
+      .lamp.amber{ background:var(--amber); box-shadow:0 0 18px var(--amber); }
+      .lamp.green{ background:var(--green); box-shadow:0 0 22px var(--green); }
+      .lamp.red{ background:var(--red); box-shadow:0 0 18px var(--red); }
+
+      /* Center message */
+      .center-msg{
+        position:absolute; left:50%; top:38%; transform:translate(-50%,-50%) scale(.9);
+        font-family:"Orbitron",sans-serif; font-weight:900; text-align:center;
+        font-size:clamp(1.3rem,5.5vw,2.3rem); letter-spacing:.04em;
+        opacity:0; pointer-events:none; white-space:nowrap;
+        text-shadow:0 4px 24px rgba(0,0,0,.8);
+      }
+      .center-msg.pop{ animation:pop .55s ease forwards; }
+      @keyframes pop{
+        0%{ opacity:0; transform:translate(-50%,-50%) scale(.7); }
+        25%{ opacity:1; transform:translate(-50%,-50%) scale(1.06); }
+        60%{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+        100%{ opacity:0; transform:translate(-50%,-56%) scale(1); }
+      }
+      .center-msg.good{ color:#4ade80; }
+      .center-msg.warn{ color:var(--amber); }
+      .center-msg.bad{ color:var(--red2); }
+      .center-msg.info{ color:#fff; }
+
+      /* Overlays */
+      .overlay{
+        position:absolute; inset:0; display:none;
+        align-items:center; justify-content:center; padding:16px;
+        overflow-y:auto; -webkit-overflow-scrolling:touch;
+        background:linear-gradient(180deg, rgba(4,6,16,.55), rgba(4,6,16,.86));
+        backdrop-filter:blur(3px); z-index:5;
+      }
+      .overlay.show{ display:flex; }
+      .card{
+        margin:auto;
+        width:100%; max-width:430px; text-align:center;
+        background:linear-gradient(180deg, var(--panel), var(--panel2));
+        border:1px solid var(--line); border-radius:20px; padding:22px 20px;
+        box-shadow:0 20px 50px rgba(0,0,0,.5);
+        animation:rise .35s ease;
+      }
+      @keyframes rise{ from{ opacity:0; transform:translateY(12px);} to{ opacity:1; transform:none;} }
+      .card h2{ margin:0 0 6px; font-family:"Orbitron",sans-serif; font-size:1.35rem; font-weight:800; letter-spacing:.03em; }
+      .card h2.win{ color:#4ade80; }
+      .card h2.lose{ color:var(--red2); }
+      .card p{ margin:6px 0; color:var(--muted); font-size:.9rem; line-height:1.55; }
+      .card .howto{ text-align:left; margin:12px auto 4px; max-width:340px; }
+      .card .howto li{ margin:5px 0; color:#c6cdf0; font-size:.86rem; line-height:1.5; }
+      .card .howto b{ color:#fff; }
+      .big-time{ font-family:"Orbitron",sans-serif; font-size:2.2rem; font-weight:900; margin:8px 0 2px; }
+      .stat-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:14px 0 4px; }
+      .stat-grid .cell{ background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:12px; padding:9px 4px; }
+      .stat-grid .cell .n{ font-family:"Orbitron",sans-serif; font-weight:700; font-size:1rem; }
+      .stat-grid .cell .t{ font-size:.62rem; color:var(--muted); letter-spacing:.1em; font-weight:700; margin-top:2px; }
+      .best-line{ font-size:.85rem; color:var(--amber); font-weight:600; min-height:1.2em; }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        border:none; cursor:pointer; border-radius:14px; padding:13px 26px;
+        font-weight:800; font-size:1rem; color:#fff; margin-top:14px;
+        background:linear-gradient(135deg,#dc2626,var(--red) 55%,#f97316);
+        box-shadow:0 10px 26px rgba(239,68,68,.38);
+        transition:transform .12s, box-shadow .12s;
+      }
+      .btn:hover{ transform:translateY(-2px); box-shadow:0 14px 30px rgba(239,68,68,.45); }
+      .btn:active{ transform:translateY(0); }
+      .btn.ghost{
+        background:rgba(255,255,255,.06); border:1px solid var(--line); box-shadow:none; color:var(--txt);
+      }
+      .btn-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+      /* ===== Tachometer ===== */
+      .tach{
+        margin-top:12px; background:linear-gradient(180deg, var(--panel), var(--panel2));
+        border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px 13px;
+        box-shadow:0 14px 34px rgba(0,0,0,.35);
+      }
+      .tach-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:8px; }
+      .tach-head .rpm-lbl{ font-size:.64rem; letter-spacing:.2em; color:var(--muted); font-weight:700; }
+      .rpm-val{ font-family:"Orbitron",sans-serif; font-weight:900; font-size:1.5rem; line-height:1; font-variant-numeric:tabular-nums; }
+      .gear-box{ text-align:right; }
+      .gear-val{ font-family:"Orbitron",sans-serif; font-weight:900; font-size:1.5rem; line-height:1; color:var(--red2); }
+      .tach-bar{ position:relative; height:20px; border-radius:8px; background:#0a0f24; border:1px solid var(--line); overflow:hidden; }
+      .tach-zone{ position:absolute; top:0; bottom:0; background:rgba(34,197,94,.28); border-left:1px dashed rgba(74,222,128,.7); border-right:1px dashed rgba(74,222,128,.7); }
+      .tach-red{ position:absolute; top:0; bottom:0; right:0; background:rgba(239,68,68,.25); }
+      .tach-fill{
+        position:absolute; top:0; bottom:0; left:0; width:0%;
+        background:linear-gradient(90deg,#2563eb,#38bdf8 45%,#22c55e 68%,#fbbf24 84%,#ef4444);
+        transition:width .05s linear;
+      }
+      .tach-scale{ display:flex; justify-content:space-between; font-size:.6rem; color:var(--muted); margin-top:5px; font-variant-numeric:tabular-nums; }
+      .shift-hint{ text-align:center; font-size:.78rem; font-weight:700; min-height:1.15em; margin-top:7px; color:var(--muted); letter-spacing:.04em; }
+      .shift-hint.go{ color:#4ade80; animation:blink .5s steps(2) infinite; }
+      @keyframes blink{ 50%{ opacity:.45; } }
+
+      /* ===== Controls ===== */
+      .controls{ display:grid; grid-template-columns:1fr 1.4fr; gap:12px; margin-top:12px; }
+      .ctl-btn{
+        border:1px solid var(--line); border-radius:18px; cursor:pointer;
+        padding:16px 10px 14px; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none;
+        display:flex; flex-direction:column; align-items:center; gap:3px;
+        transition:transform .08s, box-shadow .08s, filter .08s;
+      }
+      .ctl-btn .big{ font-family:"Orbitron",sans-serif; font-weight:900; font-size:1.25rem; letter-spacing:.05em; }
+      .ctl-btn .small{ font-size:.68rem; color:rgba(255,255,255,.75); font-weight:600; letter-spacing:.06em; }
+      .ctl-btn.shift{ background:linear-gradient(160deg,#1e2a52,#131c3d); box-shadow:0 12px 26px rgba(0,0,0,.4); }
+      .ctl-btn.shift:active{ transform:scale(.97); }
+      .ctl-btn.gas{ background:linear-gradient(160deg,#b91c1c,var(--red) 60%,#ea580c); box-shadow:0 12px 30px rgba(239,68,68,.35); }
+      .ctl-btn.gas.held{ transform:scale(.97); filter:brightness(1.25); box-shadow:0 6px 18px rgba(239,68,68,.5); }
+      .ctl-btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+      .keys-hint{ text-align:center; color:var(--muted); font-size:.8rem; margin-top:12px; line-height:1.7; }
+      kbd{
+        background:#161e42; border:1px solid var(--line); border-bottom-width:2px; border-radius:6px;
+        padding:1px 7px; font-family:"Inter",sans-serif; font-size:.74rem; font-weight:700; color:#dbe2ff;
+      }
+      footer{ text-align:center; color:#5d6791; font-size:.74rem; margin-top:18px; }
+
+      @media (max-width:560px){
+        /* On phones the stage is short (16:9), so overlays cover the full
+           viewport instead — the whole card and its button stay visible. */
+        .overlay{ position:fixed; z-index:60; padding:14px; }
+      }
+      @media (max-width:480px){
+        .wrap{ padding:10px 10px 24px; }
+        .hud-chip{ min-width:74px; padding:5px 9px; }
+        .hud-chip .val{ font-size:.92rem; }
+        .lights{ top:48px; }
+        .lamp{ width:21px; height:21px; }
+        .stat-grid{ grid-template-columns:1fr 1fr 1fr; gap:6px; }
+        .overlay{ padding:8px; }
+        .card{ padding:13px 13px 15px; border-radius:16px; }
+        .card h2{ font-size:1.08rem; margin-bottom:3px; }
+        .card p{ font-size:.8rem; margin:4px 0; line-height:1.45; }
+        .card .howto{ margin:8px auto 2px; padding-left:18px; }
+        .card .howto li{ font-size:.78rem; margin:3px 0; line-height:1.4; }
+        .big-time{ font-size:1.55rem; margin:5px 0 0; }
+        .stat-grid{ margin:10px 0 2px; }
+        .stat-grid .cell{ padding:6px 2px; }
+        .stat-grid .cell .n{ font-size:.88rem; }
+        .best-line{ font-size:.78rem; }
+        .btn{ padding:11px 20px; font-size:.92rem; margin-top:10px; border-radius:12px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .center-msg.pop{ animation:none; opacity:1; }
+        .card{ animation:none; }
+        .shift-hint.go{ animation:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <a class="back-btn" href="https://vibecodingtry.github.io/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          Semua Game
+        </a>
+        <div class="top-actions">
+          <button class="icon-btn" id="soundBtn" type="button" aria-label="Suara hidup/mati">
+            <svg id="soundOnIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
+            <svg id="soundOffIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+          </button>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="Jeda">
+            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="title-block">
+        <span class="badge">SUNMORI MALAM &bull; 201 METER</span>
+        <h1>DRAG BIKE 201M</h1>
+        <p class="subtitle">Balap drag motor khas Indonesia. Tahan gas, lalu pindah gigi 1&ndash;5 tepat di zona RPM hijau untuk melesat sampai garis finis 201 meter.</p>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="game" width="960" height="540"></canvas>
+
+        <div class="hud">
+          <div class="hud-top">
+            <div class="hud-chip">
+              <div class="lbl">WAKTU</div>
+              <div class="val" id="hudTime">0.000<small> dtk</small></div>
+            </div>
+            <div class="hud-chip right">
+              <div class="lbl">KECEPATAN</div>
+              <div class="val" id="hudSpeed">0<small> km/j</small></div>
+            </div>
+          </div>
+
+          <div class="lights" id="lights">
+            <div class="lamp" id="lamp1"></div>
+            <div class="lamp" id="lamp2"></div>
+            <div class="lamp" id="lamp3"></div>
+          </div>
+
+          <div class="center-msg" id="centerMsg"></div>
+        </div>
+
+        <!-- Menu overlay -->
+        <div class="overlay show" id="menuOverlay">
+          <div class="card">
+            <h2>SIAP BALAP?</h2>
+            <p>Mode Sunmori Malam &mdash; lintasan lurus 201 meter melawan pembalap AI. Reaksi start dan timing pindah gigi menentukan pemenangnya.</p>
+            <ul class="howto">
+              <li><b>Tahan GAS</b> (tombol / <b>Spasi</b>) setelah lampu hijau menyala.</li>
+              <li><b>Pindah gigi</b> dengan tombol GIGI+ atau tombol <b>1&ndash;5</b> tepat saat RPM di <b>zona hijau</b>.</li>
+              <li>Terlalu awal atau kena limiter = kehilangan kecepatan.</li>
+              <li>Gas sebelum lampu hijau = <b>jump start</b>, balapan batal.</li>
+            </ul>
+            <div class="best-line" id="menuBest"></div>
+            <button class="btn" id="startBtn" type="button">MULAI BALAP</button>
+          </div>
+        </div>
+
+        <!-- Pause overlay -->
+        <div class="overlay" id="pauseOverlay">
+          <div class="card">
+            <h2>JEDA</h2>
+            <p>Balapan dihentikan sementara.</p>
+            <div class="btn-row">
+              <button class="btn" id="resumeBtn" type="button">LANJUT</button>
+              <button class="btn ghost" id="restartBtn1" type="button">ULANGI</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result overlay -->
+        <div class="overlay" id="resultOverlay">
+          <div class="card">
+            <h2 id="resultTitle">MENANG!</h2>
+            <p id="resultDesc"></p>
+            <div class="big-time" id="resultTime">0.000 dtk</div>
+            <div class="stat-grid">
+              <div class="cell"><div class="n" id="statScore">0</div><div class="t">SKOR</div></div>
+              <div class="cell"><div class="n" id="statPerfect">0</div><div class="t">GIGI SEMPURNA</div></div>
+              <div class="cell"><div class="n" id="statTop">0</div><div class="t">TOP SPEED KM/J</div></div>
+            </div>
+            <div class="best-line" id="resultBest"></div>
+            <div class="btn-row">
+              <button class="btn" id="againBtn" type="button">BALAP LAGI</button>
+              <button class="btn ghost" id="menuBtn" type="button">MENU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Race progress -->
+      <div class="progress">
+        <div class="prow">
+          <span class="tag you">KAMU</span>
+          <div class="track"><div class="fill you" id="fillYou"></div></div>
+          <span class="mtr" id="mtrYou">0 m</span>
+        </div>
+        <div class="prow">
+          <span class="tag ai">LAWAN</span>
+          <div class="track"><div class="fill ai" id="fillAi"></div></div>
+          <span class="mtr" id="mtrAi">0 m</span>
+        </div>
+      </div>
+
+      <!-- Tachometer -->
+      <div class="tach">
+        <div class="tach-head">
+          <div>
+            <div class="rpm-lbl">RPM MESIN</div>
+            <div class="rpm-val" id="rpmVal">1.500</div>
+          </div>
+          <div class="gear-box">
+            <div class="rpm-lbl">GIGI</div>
+            <div class="gear-val" id="gearVal">N</div>
+          </div>
+        </div>
+        <div class="tach-bar">
+          <div class="tach-red" id="tachRed"></div>
+          <div class="tach-zone" id="tachZone"></div>
+          <div class="tach-fill" id="tachFill"></div>
+        </div>
+        <div class="tach-scale"><span>0</span><span>3k</span><span>6k</span><span>9k</span><span>12k</span><span>14k</span></div>
+        <div class="shift-hint" id="shiftHint">Tekan MULAI BALAP untuk bersiap di garis start</div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="ctl-btn shift" id="shiftBtn" type="button" disabled>
+          <span class="big">GIGI +</span>
+          <span class="small">PINDAH GIGI &bull; ATAU TOMBOL 1&ndash;5</span>
+        </button>
+        <button class="ctl-btn gas" id="gasBtn" type="button" disabled>
+          <span class="big">GAS</span>
+          <span class="small">TAHAN UNTUK MENGGAS &bull; ATAU SPASI</span>
+        </button>
+      </div>
+
+      <p class="keys-hint">
+        Keyboard: <kbd>Spasi</kbd> tahan = gas &nbsp;&bull;&nbsp; <kbd>1</kbd>&ndash;<kbd>5</kbd> = pindah gigi &nbsp;&bull;&nbsp; <kbd>P</kbd> = jeda
+      </p>
+
+      <footer>Drag Bike 201M &mdash; game orisinal terinspirasi balap drag 201 meter Indonesia. Main langsung di browser, tanpa install.</footer>
+    </div>
+
+    <script>
+    (function(){
+      "use strict";
+
+      /* ================= Constants ================= */
+      var TRACK = 201;               // meters
+      var RPM_MAX = 14000;
+      var RPM_IDLE = 1500;
+      var ZONE_LO = 10200, ZONE_HI = 12200;   // green shift zone
+      var REDLINE = 12800;
+      var GEARS = [
+        null,
+        { min: 0,   max: 17.5, accel: 13.5 },  // 63 km/h
+        { min: 9,   max: 27.5, accel: 10.6 },  // 99
+        { min: 16,  max: 37.5, accel: 8.4  },  // 135
+        { min: 24,  max: 47.5, accel: 6.6  },  // 171
+        { min: 33,  max: 60.0, accel: 5.1  }   // 216
+      ];
+      var BEST_KEY = "drag-bike-best";
+
+      /* ================= DOM ================= */
+      function $(id){ return document.getElementById(id); }
+      var canvas = $("game"), ctx = canvas.getContext("2d");
+      var hudTime = $("hudTime"), hudSpeed = $("hudSpeed");
+      var fillYou = $("fillYou"), fillAi = $("fillAi");
+      var mtrYou = $("mtrYou"), mtrAi = $("mtrAi");
+      var lightsEl = $("lights");
+      var lamps = [$("lamp1"), $("lamp2"), $("lamp3")];
+      var centerMsg = $("centerMsg");
+      var rpmVal = $("rpmVal"), gearVal = $("gearVal"), tachFill = $("tachFill");
+      var tachZone = $("tachZone"), tachRed = $("tachRed");
+      var shiftHint = $("shiftHint");
+      var gasBtn = $("gasBtn"), shiftBtn = $("shiftBtn");
+      var menuOverlay = $("menuOverlay"), pauseOverlay = $("pauseOverlay"), resultOverlay = $("resultOverlay");
+
+      tachZone.style.left = (ZONE_LO / RPM_MAX * 100) + "%";
+      tachZone.style.width = ((ZONE_HI - ZONE_LO) / RPM_MAX * 100) + "%";
+      tachRed.style.width = ((RPM_MAX - REDLINE) / RPM_MAX * 100) + "%";
+
+      /* ================= Best score ================= */
+      function loadBest(){
+        try {
+          var raw = localStorage.getItem(BEST_KEY);
+          if (!raw) return null;
+          var o = JSON.parse(raw);
+          if (o && typeof o.time === "number") return o;
+        } catch(e){}
+        return null;
+      }
+      function saveBest(o){
+        try { localStorage.setItem(BEST_KEY, JSON.stringify(o)); } catch(e){}
+      }
+      function fmtTime(t){ return t.toFixed(3); }
+      function refreshMenuBest(){
+        var b = loadBest();
+        $("menuBest").textContent = b ? ("Waktu terbaikmu: " + fmtTime(b.time) + " dtk  •  Skor terbaik: " + b.score) : "Belum ada rekor — jadilah yang pertama!";
+      }
+      refreshMenuBest();
+
+      /* ================= Audio (engine) ================= */
+      var audioCtx = null, engOsc = null, engOsc2 = null, engGain = null, soundOn = true;
+      function initAudio(){
+        if (audioCtx) return;
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          engOsc = audioCtx.createOscillator(); engOsc.type = "sawtooth";
+          engOsc2 = audioCtx.createOscillator(); engOsc2.type = "square";
+          engGain = audioCtx.createGain(); engGain.gain.value = 0;
+          var filter = audioCtx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 900; filter.Q.value = 2;
+          engOsc.connect(filter); engOsc2.connect(filter); filter.connect(engGain); engGain.connect(audioCtx.destination);
+          engOsc.start(); engOsc2.start();
+        } catch(e){ audioCtx = null; }
+      }
+      function engineSound(rpm, throttle, running){
+        if (!audioCtx || !engGain) return;
+        var t = audioCtx.currentTime;
+        var f = 55 + (rpm / RPM_MAX) * 240;
+        engOsc.frequency.setTargetAtTime(f, t, 0.03);
+        engOsc2.frequency.setTargetAtTime(f * 0.5 + 2, t, 0.03);
+        var target = (soundOn && running) ? (throttle ? 0.055 : 0.02) : 0;
+        engGain.gain.setTargetAtTime(target, t, 0.06);
+      }
+      function beep(freq, dur, type, vol){
+        if (!audioCtx || !soundOn) return;
+        try {
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + dur);
+        } catch(e){}
+      }
+      $("soundBtn").addEventListener("click", function(){
+        soundOn = !soundOn;
+        $("soundOnIco").style.display = soundOn ? "" : "none";
+        $("soundOffIco").style.display = soundOn ? "none" : "";
+        this.classList.toggle("off", !soundOn);
+      });
+
+      /* ================= Racer model ================= */
+      function makeRacer(isPlayer){
+        return {
+          isPlayer: isPlayer,
+          dist: 0, speed: 0, gear: 1, rpm: RPM_IDLE,
+          throttle: false, finished: false, finishTime: 0,
+          bogUntil: 0, limiter: false,
+          aiShiftAt: 0, aiReactAt: 0, aiSkill: 1,
+          wheelie: 0, flame: 0
+        };
+      }
+      function rpmForSpeed(gear, speed){
+        var g = GEARS[gear];
+        var frac = (speed - g.min) / (g.max - g.min);
+        if (frac < 0) frac = 0; if (frac > 1.15) frac = 1.15;
+        return 5200 + frac * 8200;
+      }
+      function stepRacer(r, dt, now){
+        if (r.finished) { r.speed = Math.max(0, r.speed - 6 * dt); r.rpm = Math.max(RPM_IDLE, r.rpm - 3000 * dt); return; }
+        var g = GEARS[r.gear];
+        if (r.throttle){
+          // RPM climbs toward what speed implies, plus throttle flare
+          var target = rpmForSpeed(r.gear, r.speed);
+          if (r.speed < 1 && r.gear === 1) target = Math.max(target, 9000); // launch flare
+          r.rpm += (target - r.rpm) * Math.min(1, dt * 7);
+          r.rpm += dt * 2600; // throttle pushes rpm up
+          if (r.rpm > RPM_MAX) r.rpm = RPM_MAX;
+        } else {
+          var idle = rpmForSpeed(r.gear, r.speed);
+          r.rpm += ((Math.max(RPM_IDLE, idle - 2600)) - r.rpm) * Math.min(1, dt * 5);
+          if (r.rpm < RPM_IDLE) r.rpm = RPM_IDLE;
+        }
+        r.limiter = r.rpm >= REDLINE;
+        // Power curve: peaks inside green zone
+        var band;
+        if (r.rpm < 5000) band = 0.45 + (r.rpm / 5000) * 0.3;
+        else if (r.rpm <= ZONE_HI) band = 0.75 + ((r.rpm - 5000) / (ZONE_HI - 5000)) * 0.45;
+        else band = 1.05;
+        if (r.limiter) band = 0; // limiter cuts power
+        var a = 0;
+        if (r.throttle && now >= r.bogUntil){
+          a = g.accel * band;
+        } else if (r.throttle && now < r.bogUntil){
+          a = g.accel * 0.25; // bogging after early shift
+        }
+        a -= r.speed * 0.028 + 0.35;            // drag + rolling
+        if (!r.throttle) a -= 2.2;               // engine braking
+        r.speed += a * dt;
+        if (r.speed < 0) r.speed = 0;
+        // In-gear rpm must follow speed once moving
+        if (r.speed > 2){
+          var implied = rpmForSpeed(r.gear, r.speed);
+          if (!r.limiter && r.rpm > implied + 900) r.rpm = implied + 900;
+          if (r.rpm < implied - 1600) r.rpm = implied - 1600;
+        }
+        r.dist += r.speed * dt;
+        if (r.dist >= TRACK && !r.finished){
+          r.finished = true; r.finishTime = now;
+          r.dist = TRACK;
+        }
+        if (r.flame > 0) r.flame -= dt * 3;
+        r.wheelie = (r.throttle && r.speed < 9 && r.gear === 1) ? Math.min(1, r.wheelie + dt * 4) : Math.max(0, r.wheelie - dt * 3);
+      }
+      function doShift(r, targetGear, now){
+        if (r.finished) return null;
+        var dest = (typeof targetGear === "number") ? targetGear : r.gear + 1;
+        if (dest > 5 || dest <= r.gear) {
+          if (dest > 5) return "top";
+          return null;
+        }
+        var rpmAt = r.rpm;
+        var verdict;
+        if (rpmAt >= ZONE_LO && rpmAt <= ZONE_HI){
+          verdict = "perfect";
+          r.speed += 0.9;               // clean shift keeps momentum
+          r.flame = 1;
+        } else if (rpmAt > ZONE_HI){
+          verdict = "late";
+          r.bogUntil = now + 0.28;
+        } else if (rpmAt >= 7600){
+          verdict = "ok";
+        } else {
+          verdict = "early";
+          r.bogUntil = now + 0.65;      // bog down
+        }
+        r.gear = dest;
+        r.rpm = rpmForSpeed(dest, r.speed) - (verdict === "early" ? 500 : 0);
+        return verdict;
+      }
+
+      /* ================= Game state ================= */
+      var state = "menu"; // menu | countdown | racing | paused | finished
+      var player, ai;
+      var raceClock = 0, lastTs = 0, countStart = 0, greenAt = 0, reaction = 0;
+      var perfectCount = 0, topSpeed = 0, falseStart = false, prevState = "";
+      var msgTimer = null;
+
+      function showMsg(text, cls){
+        centerMsg.textContent = text;
+        centerMsg.className = "center-msg " + (cls || "info");
+        void centerMsg.offsetWidth;
+        centerMsg.classList.add("pop");
+        if (msgTimer) clearTimeout(msgTimer);
+        msgTimer = setTimeout(function(){ centerMsg.classList.remove("pop"); }, 580);
+      }
+      function setLights(mode, idx){
+        lamps.forEach(function(l, i){
+          l.className = "lamp";
+          if (mode === "amber" && i <= idx) l.classList.add("amber");
+          if (mode === "green") l.classList.add("green");
+          if (mode === "red") l.classList.add("red");
+        });
+        lightsEl.classList.toggle("show", mode !== "off");
+      }
+      function resetRace(){
+        player = makeRacer(true);
+        ai = makeRacer(false);
+        ai.aiSkill = 0.94 + Math.random() * 0.10;      // AI pace variation
+        ai.aiReactAt = 0.18 + Math.random() * 0.35;    // AI reaction after green
+        raceClock = 0; perfectCount = 0; topSpeed = 0;
+        falseStart = false; reaction = 0;
+        updateHUD(0);
+      }
+      function startCountdown(){
+        initAudio();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        resetRace();
+        menuOverlay.classList.remove("show");
+        resultOverlay.classList.remove("show");
+        pauseOverlay.classList.remove("show");
+        state = "countdown";
+        countStart = performance.now();
+        setLights("amber", -1);
+        gasBtn.disabled = false; shiftBtn.disabled = true;
+        shiftHint.textContent = "Bersiap… tahan gas begitu lampu HIJAU!";
+        shiftHint.className = "shift-hint";
+      }
+      function goGreen(){
+        state = "racing";
+        greenAt = performance.now();
+        raceClock = 0;
+        setLights("green", 0);
+        shiftBtn.disabled = false;
+        beep(880, 0.35, "square", 0.07);
+        showMsg("GAS!", "good");
+        setTimeout(function(){ if (state === "racing" || state === "finished") setLights("off", 0); }, 900);
+      }
+      function doFalseStart(){
+        falseStart = true;
+        state = "finished";
+        setLights("red", 0);
+        gasBtn.disabled = true; shiftBtn.disabled = true;
+        beep(160, 0.5, "sawtooth", 0.09);
+        showResult(false, true);
+      }
+      function finishRace(){
+        state = "finished";
+        gasBtn.disabled = true; shiftBtn.disabled = true;
+        setLights("off", 0);
+        var win = player.finishTime <= ai.finishTime && player.finished;
+        showResult(win, false);
+      }
+      function showResult(win, jumped){
+        var t = player.finished ? (player.finishTime / 1000) : 0;
+        var score = 0;
+        if (!jumped && player.finished){
+          score = Math.max(0, Math.round((13.5 - t) * 900)) + perfectCount * 250 + (win ? 500 : 0);
+        }
+        var title = $("resultTitle"), desc = $("resultDesc");
+        if (jumped){
+          title.textContent = "JUMP START!";
+          title.className = "lose";
+          desc.textContent = "Kamu menggas sebelum lampu hijau. Balapan dibatalkan — tunggu lampunya ya!";
+          $("resultTime").textContent = "—";
+        } else if (win){
+          title.textContent = "MENANG!";
+          title.className = "win";
+          desc.textContent = "Kamu mencapai 201 meter lebih dulu. Reaksi start " + reaction.toFixed(3) + " dtk, lawan finis " + (ai.finished ? fmtTime(ai.finishTime / 1000) : "—") + " dtk.";
+          $("resultTime").textContent = fmtTime(t) + " dtk";
+        } else {
+          title.textContent = "KALAH TIPIS";
+          title.className = "lose";
+          desc.textContent = "Lawan mencapai finis lebih dulu (" + (ai.finished ? fmtTime(ai.finishTime / 1000) : "—") + " dtk). Coba timing gigi yang lebih pas di zona hijau!";
+          $("resultTime").textContent = player.finished ? (fmtTime(t) + " dtk") : "Tidak finis";
+        }
+        $("statScore").textContent = score;
+        $("statPerfect").textContent = perfectCount + " / 4";
+        $("statTop").textContent = Math.round(topSpeed * 3.6);
+        var bestLine = "";
+        if (!jumped && player.finished){
+          var prev = loadBest();
+          if (!prev || t < prev.time){
+            saveBest({ time: t, score: score });
+            bestLine = "Rekor baru! Waktu terbaik: " + fmtTime(t) + " dtk";
+          } else {
+            bestLine = "Waktu terbaikmu: " + fmtTime(prev.time) + " dtk  •  Skor terbaik: " + prev.score;
+          }
+        }
+        $("resultBest").textContent = bestLine;
+        refreshMenuBest();
+        setTimeout(function(){ resultOverlay.classList.add("show"); }, jumped ? 500 : 650);
+      }
+
+      /* ================= AI ================= */
+      function stepAI(now){
+        if (state !== "racing" || ai.finished) { ai.throttle = false; if (ai.finished) stepRacer(ai, lastDt, now); return; }
+        var elapsed = now / 1000;
+        ai.throttle = elapsed >= ai.aiReactAt;
+        if (ai.throttle){
+          var shiftPoint = (10600 + (ai.aiSkill - 0.94) * 9000) + Math.sin(ai.dist * 0.7) * 250;
+          if (ai.rpm >= shiftPoint && ai.gear < 5){
+            var jitter = Math.random();
+            if (jitter > 0.12) doShift(ai, ai.gear + 1, now); // AI mostly shifts clean
+            else { ai.bogUntil = now + 0.4; ai.gear += 1; ai.rpm = rpmForSpeed(ai.gear, ai.speed); }
+          }
+          // AI pace handicap/skill applied via slight accel scaling
+          ai.speed += (ai.aiSkill - 1) * 2.4 * lastDt;
+        }
+        stepRacer(ai, lastDt, now);
+      }
+
+      /* ================= Input ================= */
+      var gasHeld = false;
+      function setGas(v){
+        if (state === "countdown" && v){
+          doFalseStart();
+          return;
+        }
+        gasHeld = v;
+        gasBtn.classList.toggle("held", v);
+        if (state === "racing" && v && reaction === 0){
+          reaction = (performance.now() - greenAt) / 1000;
+        }
+      }
+      function pressShift(target){
+        if (state !== "racing") return;
+        var v = doShift(player, target, raceClock * 1000);
+        if (v === "perfect"){
+          perfectCount++;
+          showMsg("SEMPURNA!", "good");
+          beep(1180, 0.16, "square", 0.06);
+          shiftHint.textContent = "Pindah gigi sempurna — momentum terjaga!";
+          shiftHint.className = "shift-hint go";
+        } else if (v === "early"){
+          showMsg("TERLALU AWAL!", "warn");
+          beep(220, 0.2, "sawtooth", 0.06);
+          shiftHint.textContent = "Mesin ngempos — tunggu RPM masuk zona hijau.";
+          shiftHint.className = "shift-hint";
+        } else if (v === "late"){
+          showMsg("KENA LIMITER!", "bad");
+          beep(180, 0.2, "sawtooth", 0.06);
+          shiftHint.textContent = "Terlambat — pindah sebelum garis merah.";
+          shiftHint.className = "shift-hint";
+        } else if (v === "ok"){
+          showMsg("OKE", "info");
+        }
+      }
+      gasBtn.addEventListener("pointerdown", function(e){ e.preventDefault(); setGas(true); });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+        gasBtn.addEventListener(ev, function(){ setGas(false); });
+      });
+      shiftBtn.addEventListener("click", function(){ pressShift(undefined); });
+      window.addEventListener("keydown", function(e){
+        if (e.code === "Space"){ e.preventDefault(); if (!e.repeat) setGas(true); }
+        if (e.key >= "1" && e.key <= "5"){ pressShift(parseInt(e.key, 10)); }
+        if (e.key === "p" || e.key === "P" || e.key === "Escape"){ togglePause(); }
+        if (e.key === "Enter" && state === "menu"){ startCountdown(); }
+      });
+      window.addEventListener("keyup", function(e){
+        if (e.code === "Space"){ e.preventDefault(); setGas(false); }
+      });
+      window.addEventListener("blur", function(){ setGas(false); });
+
+      $("startBtn").addEventListener("click", startCountdown);
+      $("againBtn").addEventListener("click", startCountdown);
+      $("menuBtn").addEventListener("click", function(){
+        resultOverlay.classList.remove("show");
+        menuOverlay.classList.add("show");
+        state = "menu"; resetRace(); setLights("off", 0);
+        gasBtn.disabled = true; shiftBtn.disabled = true;
+        shiftHint.textContent = "Tekan MULAI BALAP untuk bersiap di garis start";
+        shiftHint.className = "shift-hint";
+      });
+      function togglePause(){
+        if (state === "racing" || state === "countdown"){
+          if (state === "countdown") countElapsedBeforePause = performance.now() - countStart;
+          prevState = state;
+          state = "paused";
+          pauseOverlay.classList.add("show");
+          engineSound(0, false, false);
+        } else if (state === "paused"){
+          state = prevState || "racing";
+          pauseOverlay.classList.remove("show");
+          if (state === "countdown") countStart = performance.now() - countElapsedBeforePause;
+        }
+      }
+      var countElapsedBeforePause = 0;
+      $("pauseBtn").addEventListener("click", function(){ togglePause(); });
+      $("resumeBtn").addEventListener("click", function(){ togglePause(); });
+      $("restartBtn1").addEventListener("click", startCountdown);
+
+      /* ================= HUD ================= */
+      function fmtRpm(r){ return Math.round(r).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+      function updateHUD(nowMs){
+        var t = state === "racing" || state === "finished" ? raceClock : 0;
+        hudTime.innerHTML = t.toFixed(3) + "<small> dtk</small>";
+        hudSpeed.innerHTML = Math.round(player.speed * 3.6) + "<small> km/j</small>";
+        rpmVal.textContent = fmtRpm(player.rpm);
+        gearVal.textContent = state === "menu" ? "N" : String(player.gear);
+        tachFill.style.width = (player.rpm / RPM_MAX * 100) + "%";
+        fillYou.style.width = (player.dist / TRACK * 100) + "%";
+        fillAi.style.width = (ai.dist / TRACK * 100) + "%";
+        mtrYou.textContent = Math.floor(player.dist) + " m";
+        mtrAi.textContent = Math.floor(ai.dist) + " m";
+        if (state === "racing"){
+          if (player.rpm >= ZONE_LO && player.rpm <= ZONE_HI && player.gear < 5){
+            shiftHint.textContent = "ZONA HIJAU — PINDAH GIGI SEKARANG!";
+            shiftHint.className = "shift-hint go";
+          } else if (player.gear >= 5){
+            shiftHint.textContent = "Gigi 5 — tahan gas sampai finis 201 m!";
+            shiftHint.className = "shift-hint";
+          } else if (player.limiter){
+            shiftHint.textContent = "LIMITER! Segera pindah gigi!";
+            shiftHint.className = "shift-hint";
+          }
+        }
+      }
+
+      /* ================= Canvas drawing ================= */
+      var W = 960, H = 540;
+      function resizeCanvas(){
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var w = canvas.clientWidth || 960;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(w * (H / W) * dpr);
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      var stars = [];
+      for (var i = 0; i < 70; i++) stars.push({ x: Math.random(), y: Math.random() * 0.42, r: Math.random() * 1.4 + 0.4, tw: Math.random() * 6.28 });
+      var buildings = [];
+      for (var j = 0; j < 26; j++) buildings.push({ w: 40 + Math.random() * 70, h: 40 + Math.random() * 95, win: Math.random() });
+
+      function drawBike(x, y, color, dark, r, label){
+        ctx.save();
+        ctx.translate(x, y);
+        var tilt = -0.10 * r.wheelie;
+        ctx.rotate(tilt);
+        // shadow
+        ctx.fillStyle = "rgba(0,0,0,.45)";
+        ctx.beginPath(); ctx.ellipse(6, 16, 62, 7, 0, 0, 6.29); ctx.fill();
+        // wheels
+        function wheel(wx){
+          ctx.beginPath(); ctx.arc(wx, 6, 15, 0, 6.29);
+          ctx.fillStyle = "#0b0e18"; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = "#39415e"; ctx.stroke();
+          ctx.beginPath(); ctx.arc(wx, 6, 6, 0, 6.29);
+          ctx.fillStyle = "#aab4d4"; ctx.fill();
+        }
+        wheel(-40); wheel(46);
+        // swingarm + frame (long drag-bike silhouette)
+        ctx.strokeStyle = dark; ctx.lineWidth = 6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-40, 6); ctx.lineTo(-4, -8); ctx.lineTo(46, 6); ctx.stroke();
+        // body
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(-34, -6);
+        ctx.quadraticCurveTo(-10, -20, 16, -18);
+        ctx.quadraticCurveTo(34, -17, 40, -8);
+        ctx.quadraticCurveTo(20, -3, -6, -2);
+        ctx.quadraticCurveTo(-26, -1, -34, -6);
+        ctx.fill();
+        // tank + seat tail
+        ctx.beginPath();
+        ctx.moveTo(-38, -8); ctx.quadraticCurveTo(-30, -16, -16, -16);
+        ctx.lineTo(-8, -9); ctx.quadraticCurveTo(-24, -5, -38, -8); ctx.fill();
+        // front fork
+        ctx.strokeStyle = "#c7cede"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(46, 6); ctx.lineTo(34, -20); ctx.stroke();
+        // handlebar
+        ctx.strokeStyle = dark; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(34, -20); ctx.lineTo(24, -24); ctx.stroke();
+        // exhaust
+        ctx.strokeStyle = "#8f9bb8"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-26, 6, -46, 4); ctx.stroke();
+        if (r.flame > 0){
+          var fl = 16 + Math.random() * 16 * r.flame;
+          var grad = ctx.createLinearGradient(-48, 4, -48 - fl, 4);
+          grad.addColorStop(0, "rgba(147,197,253,.95)");
+          grad.addColorStop(0.4, "rgba(251,146,60,.9)");
+          grad.addColorStop(1, "rgba(239,68,68,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-48, 0); ctx.lineTo(-48 - fl, 4); ctx.lineTo(-48, 9); ctx.closePath(); ctx.fill();
+        }
+        // rider (crouched)
+        ctx.strokeStyle = dark; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(-14, -12); ctx.quadraticCurveTo(-2, -26, 14, -25); ctx.stroke(); // torso leaning
+        ctx.beginPath(); ctx.moveTo(14, -25); ctx.lineTo(26, -22); ctx.stroke();                    // arm to bar
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(-14, -12); ctx.quadraticCurveTo(-20, -2, -10, 2); ctx.stroke(); // leg
+        // helmet
+        ctx.beginPath(); ctx.arc(19, -31, 8.5, 0, 6.29);
+        ctx.fillStyle = color; ctx.fill();
+        ctx.fillStyle = "rgba(10,14,30,.85)";
+        ctx.beginPath(); ctx.arc(22.5, -31, 4.6, 0, 6.29); ctx.fill();
+        ctx.restore();
+        // label
+        ctx.font = "700 12px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(5,8,20,.65)";
+        var tw = ctx.measureText(label).width + 14;
+        roundRect(x - tw / 2, y - 66, tw, 19, 9); ctx.fill();
+        ctx.fillStyle = "#e7ebff";
+        ctx.fillText(label, x, y - 52);
+      }
+      function roundRect(x, y, w, h, r){
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function draw(now){
+        // Sky
+        var sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#070b22");
+        sky.addColorStop(0.55, "#0d1434");
+        sky.addColorStop(0.78, "#1a1030");
+        sky.addColorStop(1, "#0a0a18");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Stars
+        ctx.fillStyle = "#dbe4ff";
+        stars.forEach(function(s){
+          ctx.globalAlpha = 0.35 + 0.3 * Math.sin(now / 900 + s.tw);
+          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.29); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        // Moon
+        ctx.beginPath(); ctx.arc(W - 120, 74, 27, 0, 6.29);
+        ctx.fillStyle = "#f4f1de"; ctx.fill();
+        ctx.beginPath(); ctx.arc(W - 131, 66, 23, 0, 6.29);
+        ctx.fillStyle = "#0a0f2c"; ctx.fill();
+
+        var camX = Math.max(player.dist, ai ? ai.dist : 0);
+        // City skyline (parallax slow)
+        var off1 = (camX * 6) % 90;
+        ctx.fillStyle = "#0d1330";
+        var bx = -off1 - 90;
+        var bi = 0;
+        while (bx < W + 90){
+          var b = buildings[bi % buildings.length];
+          ctx.fillRect(bx, 330 - b.h, b.w, b.h);
+          ctx.fillStyle = "rgba(251,191,36,.5)";
+          for (var wy = 330 - b.h + 10; wy < 318; wy += 15){
+            for (var wx = bx + 7; wx < bx + b.w - 8; wx += 13){
+              if (((wx * 7 + wy * 13 + bi * 31) % 5) < 2) ctx.fillRect(wx, wy, 5, 7);
+            }
+          }
+          ctx.fillStyle = "#0d1330";
+          bx += b.w + 16; bi++;
+        }
+        // Distant hills/trees strip
+        ctx.fillStyle = "#0a0f26"; ctx.fillRect(0, 322, W, 26);
+
+        // Road
+        var roadY = 348;
+        var road = ctx.createLinearGradient(0, roadY, 0, H);
+        road.addColorStop(0, "#232842");
+        road.addColorStop(0.12, "#171b31");
+        road.addColorStop(1, "#0b0e1e");
+        ctx.fillStyle = road; ctx.fillRect(0, roadY, W, H - roadY);
+        // Street lamps
+        var lampSpacing = 130, lampOff = (camX * 22) % lampSpacing;
+        for (var lx = -lampOff; lx < W + lampSpacing; lx += lampSpacing){
+          ctx.strokeStyle = "#46538a"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(lx, roadY + 4); ctx.lineTo(lx, roadY - 62); ctx.lineTo(lx + 20, roadY - 62); ctx.stroke();
+          var lg = ctx.createRadialGradient(lx + 23, roadY - 60, 2, lx + 23, roadY - 60, 34);
+          lg.addColorStop(0, "rgba(253,224,130,.85)");
+          lg.addColorStop(1, "rgba(253,224,130,0)");
+          ctx.fillStyle = lg;
+          ctx.beginPath(); ctx.arc(lx + 23, roadY - 60, 34, 0, 6.29); ctx.fill();
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath(); ctx.arc(lx + 23, roadY - 60, 4.5, 0, 6.29); ctx.fill();
+        }
+        // Lane dashes (move with leader distance)
+        var pxPerM = 22;
+        var dashOff = (camX * pxPerM) % 64;
+        ctx.fillStyle = "rgba(226,232,255,.5)";
+        for (var dx = -dashOff; dx < W; dx += 64) ctx.fillRect(dx, 428, 36, 5);
+        ctx.fillStyle = "rgba(239,68,68,.55)";
+        for (var dx2 = -dashOff; dx2 < W; dx2 += 64) ctx.fillRect(dx2, 366, 36, 4);
+
+        // Distance markers
+        ctx.font = "700 13px Orbitron, sans-serif"; ctx.textAlign = "center";
+        for (var m = 50; m <= 200; m += 50){
+          var mx = W * 0.62 + (m - camX) * pxPerM;
+          if (mx > -40 && mx < W + 40){
+            ctx.fillStyle = "rgba(148,163,216,.9)";
+            ctx.fillText(m + "m", mx, roadY - 78);
+            ctx.fillRect(mx - 1, roadY - 72, 2, 66);
+          }
+        }
+        // Start line & finish gate
+        var startX = W * 0.62 - camX * pxPerM;
+        if (startX > -60 && startX < W + 60){
+          ctx.fillStyle = "rgba(255,255,255,.85)";
+          ctx.fillRect(startX, roadY, 5, H - roadY);
+        }
+        var finX = W * 0.62 + (TRACK - camX) * pxPerM;
+        if (finX > -80 && finX < W + 80){
+          // checkered finish post
+          for (var fy = 0; fy < 8; fy++){
+            for (var fx = 0; fx < 2; fx++){
+              ctx.fillStyle = (fx + fy) % 2 ? "#0f1220" : "#f1f5f9";
+              ctx.fillRect(finX + fx * 9, roadY - 96 + fy * 12, 9, 12);
+            }
+          }
+          ctx.fillStyle = "#f1f5f9";
+          ctx.font = "900 15px Orbitron, sans-serif";
+          ctx.fillText("FINIS 201m", finX + 10, roadY - 108);
+        }
+
+        // Bikes: anchor leader near 62% width
+        var anchor = W * 0.62;
+        var aiX = anchor + (ai.dist - camX) * pxPerM;
+        var youX = anchor + (player.dist - camX) * pxPerM;
+        drawBike(aiX, 392, "#38bdf8", "#155e86", ai, "LAWAN");
+        drawBike(youX, 478, "#ef4444", "#b91c1c", player, "KAMU");
+
+        // Speed streaks
+        if (state === "racing" && player.speed > 26){
+          ctx.strokeStyle = "rgba(226,232,255,.16)"; ctx.lineWidth = 2;
+          for (var s = 0; s < 6; s++){
+            var sy = 360 + Math.random() * 130;
+            var sx = Math.random() * W;
+            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 40 - Math.random() * 50, sy); ctx.stroke();
+          }
+        }
+      }
+
+      /* ================= Main loop ================= */
+      var lastDt = 0.016;
+      function loop(ts){
+        requestAnimationFrame(loop);
+        var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+        lastTs = ts;
+        lastDt = dt;
+
+        if (state === "countdown"){
+          var el = ts - countStart;
+          if (el < 600) setLights("amber", -1);
+          else if (el < 1200) { setLights("amber", 0); if (!loop.cd1){ loop.cd1 = true; beep(440, 0.12, "square", 0.05); } }
+          else if (el < 1800) { setLights("amber", 1); if (!loop.cd2){ loop.cd2 = true; beep(440, 0.12, "square", 0.05); } }
+          else if (el < 2400) { setLights("amber", 2); if (!loop.cd3){ loop.cd3 = true; beep(440, 0.12, "square", 0.05); } }
+          else { loop.cd1 = loop.cd2 = loop.cd3 = false; goGreen(); }
+          player.throttle = false;
+          player.rpm = RPM_IDLE + Math.sin(ts / 130) * 130;
+        }
+        if (state === "racing"){
+          raceClock += dt;
+          var nowMs = raceClock * 1000;
+          player.throttle = gasHeld;
+          stepRacer(player, dt, nowMs);
+          if (player.speed > topSpeed) topSpeed = player.speed;
+          stepAI(nowMs);
+          if ((player.finished || ai.finished) && (player.finished && ai.finished || raceClock > 16)){
+            finishRace();
+          } else if (player.finished && !ai.finished && (raceClock * 1000 - player.finishTime) > 1200){
+            finishRace();
+          } else if (ai.finished && !player.finished && (raceClock * 1000 - ai.finishTime) > 2500){
+            player.finished = false;
+            finishRace();
+          }
+        }
+        if (state === "finished" && !falseStart){
+          // coast down visuals
+          stepRacer(player, dt, raceClock * 1000 + 99999);
+          if (ai.finished) stepRacer(ai, dt, raceClock * 1000 + 99999);
+        }
+        engineSound(player.rpm, gasHeld && state === "racing", state === "racing" || state === "countdown");
+        draw(ts);
+        if (state !== "paused") updateHUD(raceClock * 1000);
+      }
+
+      resetRace();
+      resizeCanvas();
+      setTimeout(resizeCanvas, 60);
+      requestAnimationFrame(function(ts){ lastTs = ts; requestAnimationFrame(loop); });
+    })();
+    </script>
+  </body>
+</html>
